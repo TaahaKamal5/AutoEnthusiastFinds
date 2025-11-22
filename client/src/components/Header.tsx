@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -20,9 +21,11 @@ export default function Header({ onSearch }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[72px] gap-4">
           <div className="flex-shrink-0">
-            <h1 className="text-xl md:text-2xl font-heading font-bold tracking-tight">
-              Premium<span className="text-primary">Auto</span>
-            </h1>
+            <Link href="/" data-testid="link-home">
+              <h1 className="text-xl md:text-2xl font-heading font-bold tracking-tight cursor-pointer hover-elevate">
+                Premium<span className="text-primary">Auto</span>
+              </h1>
+            </Link>
           </div>
 
           <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-xl">

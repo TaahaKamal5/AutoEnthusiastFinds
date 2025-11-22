@@ -1,19 +1,54 @@
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
+import DetailedCarCard from "@/components/DetailedCarCard";
+import CarDetailModal from "@/components/CarDetailModal";
+import { useState } from "react";
+import type { Car } from "@shared/schema";
 
 export default function HomePage() {
   const [, setLocation] = useLocation();
+  const [selectedCar, setSelectedCar] = useState<Car | null>(null);
 
   const handleSearch = (query: string) => {
     setLocation(`/browse?search=${encodeURIComponent(query)}`);
   };
+
+  const { data: m3Cars, isLoading } = useQuery<Car[]>({
+    queryKey: ['/api/cars?make=BMW&model=G80 M3']
+  });
 
   return (
     <div className="min-h-screen bg-background">
       <Header onSearch={handleSearch} />
       <HeroSection onSearch={handleSearch} />
       
+      {/* Popular Vehicles Section */}
+      <div className="bg-muted/30 py-12 md:py-16">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+          <h2 className="text-2xl md:text-3xl font-heading font-bold mb-6" data-testid="text-popular-vehicles">
+            Popular Vehicles
+          </h2>
+          
+          {isLoading ? (
+            <div className="flex gap-4 overflow-x-auto pb-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex-shrink-0 w-[300px] md:w-[350px] h-[400px] bg-muted animate-pulse rounded-lg" />
+              ))}
+            </div>
+          ) : (
+            <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide" data-testid="container-popular-vehicles">
+              {m3Cars?.map((car) => (
+                <div key={car.id} className="flex-shrink-0 w-[300px] md:w-[350px]">
+                  <DetailedCarCard car={car} onClick={() => setSelectedCar(car)} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-16">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-heading font-bold mb-4">
@@ -67,6 +102,12 @@ export default function HomePage() {
           </button>
         </div>
       </div>
+
+      <CarDetailModal
+        car={selectedCar}
+        open={!!selectedCar}
+        onOpenChange={(open) => !open && setSelectedCar(null)}
+      />
     </div>
   );
 }

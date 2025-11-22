@@ -1,5 +1,5 @@
 import { useState } from "react";
-import CarDetailModal from '../CarDetailModal';
+import CarDetailModal from "../CarDetailModal";
 import { Button } from "@/components/ui/button";
 import porscheImage from "@assets/generated_images/Porsche_GT3_RS_listing_ebb05973.png";
 
@@ -14,7 +14,8 @@ const mockCar = {
   exteriorColor: "Guards Red",
   interiorColor: "Black Leather with Alcantara",
   vin: "WP0AB2A99NS171234",
-  description: "Pristine 2023 Porsche 911 GT3 RS in the iconic Guards Red. This track-focused masterpiece combines cutting-edge technology with pure driving engagement. Equipped with the legendary 4.0L naturally aspirated flat-six engine producing 518 hp, this car represents the pinnacle of Porsche's engineering prowess. Meticulously maintained with full service history and always garage-kept.",
+  description:
+    "Pristine 2023 Porsche 911 GT3 RS in the iconic Guards Red. This track-focused masterpiece combines cutting-edge technology with pure driving engagement. Equipped with the legendary 4.0L naturally aspirated flat-six engine producing 518 hp, this car represents the pinnacle of Porsche's engineering prowess. Meticulously maintained with full service history and always garage-kept.",
   images: [porscheImage, porscheImage, porscheImage],
   features: [
     "Carbon Ceramic Brakes (PCCB)",
@@ -26,7 +27,7 @@ const mockCar = {
     "LED Matrix Headlights",
     "BOSE Surround Sound",
     "Carbon Fiber Exterior Package",
-    "GT Silver Painted Brake Calipers"
+    "GT Silver Painted Brake Calipers",
   ],
   isFeatured: true,
   isPremium: true,
