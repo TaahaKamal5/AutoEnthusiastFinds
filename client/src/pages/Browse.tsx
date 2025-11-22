@@ -138,7 +138,7 @@ export default function Browse() {
             <p className="text-sm text-muted-foreground mt-2">Try adjusting your search criteria</p>
           </div>
         ) : (
-          <div className="space-y-4" data-testid="list-cars">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" data-testid="grid-cars">
             {cars.map((car) => (
               <DetailedCarCard key={car.id} car={car} onClick={() => setSelectedCar(car)} />
             ))}

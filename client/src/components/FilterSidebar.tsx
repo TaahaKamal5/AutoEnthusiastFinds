@@ -26,15 +26,27 @@ interface FilterSidebarProps {
 }
 
 const MAKES = ["All Makes", "BMW", "Porsche", "Mercedes-AMG", "Lamborghini", "Audi", "McLaren"];
-const BMW_MODELS = ["All Models", "M3", "M4", "M5", "M8"];
+const BMW_MODELS = ["All Models", "G80 M3", "M4", "M5", "M8"];
 const PORSCHE_MODELS = ["All Models", "911 GT3 RS", "911 Turbo S", "Cayman GT4"];
-const BMW_FEATURES = ["Executive Package", "M Carbon Bucket Seats", "M Carbon Exterior Package", "Competition Package"];
+const BMW_M3_ENTHUSIAST_OPTIONS = [
+  "Executive Package",
+  "Driving Assistance Professional Package",
+  "Parking Assistance Package",
+  "Carbon Fiber Exterior Package",
+  "Laser Lights",
+  "Carbon Bucket Seats",
+  "Full Leather Upholstery",
+  "Ventilated Seats",
+  "Drive Recorder",
+  "M Shadowline Lights",
+  "Extended Shadowline Trim"
+];
 
 export default function FilterSidebar({ filters, onFilterChange, onClearFilters, isMobile, onClose }: FilterSidebarProps) {
   const [localFilters, setLocalFilters] = useState(filters);
 
   const models = localFilters.make === "BMW" ? BMW_MODELS : localFilters.make === "Porsche" ? PORSCHE_MODELS : ["All Models"];
-  const showFeatures = localFilters.make === "BMW" && localFilters.model === "M3";
+  const showEnthusiastOptions = localFilters.make === "BMW" && localFilters.model === "G80 M3";
 
   const updateFilter = <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
     const updated = { ...localFilters, [key]: value };
@@ -172,22 +184,24 @@ export default function FilterSidebar({ filters, onFilterChange, onClearFilters,
           </Select>
         </div>
 
-        {showFeatures && (
+        {showEnthusiastOptions && (
           <>
             <Separator />
             <div className="space-y-3">
-              <Label className="text-sm font-heading font-semibold uppercase text-muted-foreground">BMW M3 Features</Label>
-              {BMW_FEATURES.map(feature => (
-                <div key={feature} className="flex items-center gap-2">
-                  <Checkbox
-                    id={feature}
-                    checked={localFilters.features.includes(feature)}
-                    onCheckedChange={() => toggleFeature(feature)}
-                    data-testid={`checkbox-${feature.toLowerCase().replace(/\s/g, '-')}`}
-                  />
-                  <Label htmlFor={feature} className="text-sm cursor-pointer">{feature}</Label>
-                </div>
-              ))}
+              <Label className="text-sm font-heading font-semibold uppercase text-muted-foreground">Enthusiast Options</Label>
+              <div className="max-h-[300px] overflow-y-auto space-y-2">
+                {BMW_M3_ENTHUSIAST_OPTIONS.map(feature => (
+                  <div key={feature} className="flex items-center gap-2">
+                    <Checkbox
+                      id={feature}
+                      checked={localFilters.features.includes(feature)}
+                      onCheckedChange={() => toggleFeature(feature)}
+                      data-testid={`checkbox-${feature.toLowerCase().replace(/\s/g, '-')}`}
+                    />
+                    <Label htmlFor={feature} className="text-sm cursor-pointer leading-tight">{feature}</Label>
+                  </div>
+                ))}
+              </div>
             </div>
           </>
         )}

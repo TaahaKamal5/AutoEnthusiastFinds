@@ -118,7 +118,8 @@ export class MemStorage implements IStorage {
 
   async getAllMakes(): Promise<string[]> {
     const makes = new Set<string>();
-    for (const car of this.cars.values()) {
+    const allCars = Array.from(this.cars.values());
+    for (const car of allCars) {
       makes.add(car.make);
     }
     return Array.from(makes).sort();
@@ -126,7 +127,8 @@ export class MemStorage implements IStorage {
 
   async getModelsByMake(make: string): Promise<string[]> {
     const models = new Set<string>();
-    for (const car of this.cars.values()) {
+    const allCars = Array.from(this.cars.values());
+    for (const car of allCars) {
       if (car.make === make) {
         models.add(car.model);
       }
