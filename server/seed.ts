@@ -141,15 +141,25 @@ const SEED_CARS: InsertCar[] = [
 ];
 
 export async function seedDatabase() {
-  console.log("Seeding database with sample cars...");
-  
-  for (const carData of SEED_CARS) {
-    try {
-      await storage.createCar(carData);
-    } catch (error) {
-      console.error("Error seeding car:", error);
+  try {
+    const existingCars = await storage.getAllCars();
+    if (existingCars.length > 0) {
+      console.log(`Database already has ${existingCars.length} cars, skipping seed`);
+      return;
     }
+
+    console.log("Seeding database with sample cars...");
+    
+    for (const carData of SEED_CARS) {
+      try {
+        await storage.createCar(carData);
+      } catch (error) {
+        console.error("Error seeding car:", error);
+      }
+    }
+    
+    console.log(`Seeded ${SEED_CARS.length} cars successfully`);
+  } catch (error) {
+    console.error("Error in seedDatabase:", error);
   }
-  
-  console.log(`Seeded ${SEED_CARS.length} cars successfully`);
 }

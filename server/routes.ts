@@ -16,7 +16,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         priceMax: req.query.priceMax ? parseInt(req.query.priceMax as string) : undefined,
         mileageMax: req.query.mileageMax ? parseInt(req.query.mileageMax as string) : undefined,
         transmission: req.query.transmission as string | undefined,
-        features: req.query.features ? JSON.parse(req.query.features as string) : undefined,
+        features: req.query.features ? (() => {
+          try {
+            const parsed = JSON.parse(req.query.features as string);
+            return Array.isArray(parsed) ? parsed : undefined;
+          } catch {
+            return undefined;
+          }
+        })() : undefined,
         search: req.query.search as string | undefined,
       };
 
@@ -38,6 +45,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching car:", error);
       res.status(500).json({ error: "Failed to fetch car" });
+    }
+  });
+
+  app.get("/api/makes", async (req, res) => {
+    try {
+      const makes = await storage.getAllMakes();
+      res.json(makes);
+    } catch (error) {
+      console.error("Error fetching makes:", error);
+      res.status(500).json({ error: "Failed to fetch makes" });
+    }
+  });
+
+  app.get("/api/models/:make", async (req, res) => {
+    try {
+      const models = await storage.getModelsByMake(req.params.make);
+      res.json(models);
+    } catch (error) {
+      console.error("Error fetching models:", error);
+      res.status(500).json({ error: "Failed to fetch models" });
     }
   });
 

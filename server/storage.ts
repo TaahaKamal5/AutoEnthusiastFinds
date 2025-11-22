@@ -18,6 +18,8 @@ export interface IStorage {
   createCar(car: InsertCar): Promise<Car>;
   updateCar(id: string, car: Partial<InsertCar>): Promise<Car | undefined>;
   deleteCar(id: string): Promise<boolean>;
+  getAllMakes(): Promise<string[]>;
+  getModelsByMake(make: string): Promise<string[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -112,6 +114,24 @@ export class MemStorage implements IStorage {
 
   async deleteCar(id: string): Promise<boolean> {
     return this.cars.delete(id);
+  }
+
+  async getAllMakes(): Promise<string[]> {
+    const makes = new Set<string>();
+    for (const car of this.cars.values()) {
+      makes.add(car.make);
+    }
+    return Array.from(makes).sort();
+  }
+
+  async getModelsByMake(make: string): Promise<string[]> {
+    const models = new Set<string>();
+    for (const car of this.cars.values()) {
+      if (car.make === make) {
+        models.add(car.model);
+      }
+    }
+    return Array.from(models).sort();
   }
 }
 

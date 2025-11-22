@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { SlidersHorizontal, Loader2 } from "lucide-react";
+import { useLocation, useSearch } from "wouter";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { Loader2 } from "lucide-react";
 import Header from "@/components/Header";
-import HeroSection from "@/components/HeroSection";
+import HorizontalFilterBar from "@/components/HorizontalFilterBar";
 import FilterSidebar, { FilterState } from "@/components/FilterSidebar";
-import CarGrid from "@/components/CarGrid";
+import DetailedCarCard from "@/components/DetailedCarCard";
 import CarDetailModal from "@/components/CarDetailModal";
 import type { Car } from "@shared/schema";
 
@@ -20,13 +20,22 @@ const initialFilters: FilterState = {
   features: [],
 };
 
-
-export default function Home() {
+export default function Browse() {
+  const [, setLocation] = useLocation();
+  const searchParams = useSearch();
   const [filters, setFilters] = useState<FilterState>(initialFilters);
   const [appliedFilters, setAppliedFilters] = useState<FilterState>(initialFilters);
   const [selectedCar, setSelectedCar] = useState<Car | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams);
+    const search = params.get("search");
+    if (search && search !== searchQuery) {
+      setSearchQuery(search);
+    }
+  }, [searchParams]);
 
   const buildQueryParams = () => {
     const params = new URLSearchParams();
@@ -66,82 +75,88 @@ export default function Home() {
     },
   });
 
-  const handleFilterChange = (newFilters: FilterState) => {
-    setAppliedFilters(newFilters);
+  const handleFilterChange = (key: keyof FilterState, value: any) => {
+    const newFilters = { ...filters, [key]: value };
+    if (key === "make" && value !== filters.make) {
+      newFilters.model = "All Models";
+      newFilters.features = [];
+    }
     setFilters(newFilters);
+    setAppliedFilters(newFilters);
+  };
+
+  const handleAdvancedFilterChange = (newFilters: FilterState) => {
+    setFilters(newFilters);
+    setAppliedFilters(newFilters);
   };
 
   const handleClearFilters = () => {
     setFilters(initialFilters);
     setAppliedFilters(initialFilters);
+    setSearchQuery("");
   };
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
-    console.log("Search:", query);
+    setLocation(`/browse?search=${encodeURIComponent(query)}`);
   };
 
   return (
     <div className="min-h-screen bg-background">
       <Header onSearch={handleSearch} />
-      <HeroSection onSearch={handleSearch} />
+      <HorizontalFilterBar
+        filters={appliedFilters}
+        onFilterChange={handleFilterChange}
+        onClearFilters={handleClearFilters}
+        onOpenAdvanced={() => setSheetOpen(true)}
+        onSearch={handleSearch}
+      />
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-2xl font-heading font-semibold">
-              Browse Listings
-            </h2>
+            <h1 className="text-3xl font-heading font-bold mb-2">
+              Current Auctions
+            </h1>
             {isLoading ? (
-              <p className="text-muted-foreground mt-1">Loading...</p>
+              <p className="text-muted-foreground">Loading...</p>
             ) : (
-              <p className="text-muted-foreground mt-1">
-                {cars.length} {cars.length === 1 ? 'vehicle' : 'vehicles'} available
+              <p className="text-muted-foreground">
+                {cars.length} {cars.length === 1 ? 'auction' : 'auctions'} live
               </p>
             )}
           </div>
-
-          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-            <SheetTrigger asChild>
-              <Button variant="outline" className="lg:hidden gap-2" data-testid="button-open-filters">
-                <SlidersHorizontal className="h-4 w-4" />
-                Filters
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-full sm:max-w-md p-0">
-              <FilterSidebar
-                filters={filters}
-                onFilterChange={handleFilterChange}
-                onClearFilters={handleClearFilters}
-                isMobile
-                onClose={() => setSheetOpen(false)}
-              />
-            </SheetContent>
-          </Sheet>
         </div>
 
-        <div className="flex gap-6">
-          <aside className="hidden lg:block w-80 flex-shrink-0">
-            <div className="sticky top-24">
-              <FilterSidebar
-                filters={filters}
-                onFilterChange={handleFilterChange}
-                onClearFilters={handleClearFilters}
-              />
-            </div>
-          </aside>
-
-          <main className="flex-1 min-w-0">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-16">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : (
-              <CarGrid cars={cars} onCarClick={setSelectedCar} />
-            )}
-          </main>
-        </div>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-16">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : cars.length === 0 ? (
+          <div className="text-center py-16">
+            <p className="text-xl text-muted-foreground">No vehicles match your filters</p>
+            <p className="text-sm text-muted-foreground mt-2">Try adjusting your search criteria</p>
+          </div>
+        ) : (
+          <div className="space-y-4" data-testid="list-cars">
+            {cars.map((car) => (
+              <DetailedCarCard key={car.id} car={car} onClick={() => setSelectedCar(car)} />
+            ))}
+          </div>
+        )}
       </div>
+
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent side="left" className="w-full sm:max-w-md p-0">
+          <FilterSidebar
+            filters={filters}
+            onFilterChange={handleAdvancedFilterChange}
+            onClearFilters={handleClearFilters}
+            isMobile
+            onClose={() => setSheetOpen(false)}
+          />
+        </SheetContent>
+      </Sheet>
 
       <CarDetailModal
         car={selectedCar}
