@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -44,6 +44,10 @@ const BMW_M3_ENTHUSIAST_OPTIONS = [
 
 export default function FilterSidebar({ filters, onFilterChange, onClearFilters, isMobile, onClose }: FilterSidebarProps) {
   const [localFilters, setLocalFilters] = useState(filters);
+
+  useEffect(() => {
+    setLocalFilters(filters);
+  }, [filters]);
 
   const models = localFilters.make === "BMW" ? BMW_MODELS : localFilters.make === "Porsche" ? PORSCHE_MODELS : ["All Models"];
   const showEnthusiastOptions = localFilters.make === "BMW" && localFilters.model === "G80 M3";
