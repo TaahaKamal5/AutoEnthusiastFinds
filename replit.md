@@ -30,14 +30,15 @@ Preferred communication style: Simple, everyday language.
 
 **Key Pages**:
 - HomePage: Hero section with search and feature highlights
-- Browse: Main listing page with horizontal filter bar and detailed car cards
+- Browse: Main listing page with horizontal filter bar and 4-column responsive grid layout
 - Individual car detail modals
 
 **Filter Architecture**: Two-tier filtering system:
-- Horizontal filter bar for quick access to common filters (make, model, year, price)
-- Advanced filter sidebar/sheet for detailed filtering including mileage, transmission, and model-specific features
-- Dynamic model selection based on selected make
-- Feature-based filtering that appears contextually (e.g., BMW M3 packages)
+- Horizontal filter bar for quick access to common filters (make, model, year, transmission)
+- Advanced filter sidebar/sheet for detailed filtering including price range, mileage, and model-specific features
+- Dynamic model selection based on selected make (fetched from API)
+- BMW G80 M3 Enthusiast Options: Context-aware filtering that appears when BMW + G80 M3 are selected, including 11 specific options (Executive Package, Driving Assistance Professional Package, Parking Assistance Package, Carbon Fiber Exterior Package, Laser Lights, Carbon Bucket Seats, Full Leather Upholstery, Ventilated Seats, Drive Recorder, M Shadowline Lights, Extended Shadowline Trim)
+- State synchronization between horizontal bar and advanced filters using React useEffect
 
 ### Backend Architecture
 
@@ -53,11 +54,14 @@ Preferred communication style: Simple, everyday language.
 - In-memory storage implementation (`MemStorage`) for development
 - Designed to support database migration (Drizzle ORM configured for PostgreSQL)
 - Storage interface pattern allows swapping implementations without changing business logic
+- Seeded with 10 cars including 3 BMW G80 M3s with distinct option packages and unique images
 
 **Development Features**:
 - Request/response logging middleware
 - Vite integration for HMR in development
 - Custom error handling and validation
+- Static asset serving via Express middleware (attached_assets served at /assets route)
+- Stock and generated images served for car listings
 
 ### Database Schema (via Drizzle ORM)
 
@@ -74,19 +78,20 @@ Preferred communication style: Simple, everyday language.
 ### Component Architecture
 
 **Reusable Components**:
-- `CarCard`: Compact card view with hover effects for grid display
-- `DetailedCarCard`: Expanded horizontal card with more information
-- `CarGrid`: Responsive grid layout (3 columns desktop, 2 tablet, 1 mobile)
+- `DetailedCarCard`: Vertical card design optimized for grid layout with image on top and content below
+- `CarGrid`: 4-column responsive grid (1 col mobile, 2 tablet, 3 desktop, 4 XL screens)
 - `CarDetailModal`: Full-screen modal with image carousel and complete specifications
-- `FilterSidebar`: Advanced filtering with range sliders and checkboxes
-- `HorizontalFilterBar`: Quick filter controls for primary attributes
+- `FilterSidebar`: Advanced filtering with range sliders, checkboxes, and model-specific enthusiast options
+- `HorizontalFilterBar`: Quick filter controls with dynamic make/model dropdowns fetched from API
 - `Header`: Sticky navigation with integrated search
 
 **Design Patterns**:
-- Lift-on-hover animations for interactive elements
+- Lift-on-hover animations for interactive elements (hover-elevate utility class)
 - Badge system for featured/premium designations
 - Aspect ratio preservation for images (4:3)
 - Mobile-first responsive design with breakpoint-specific layouts
+- Context-aware filtering (enthusiast options only appear for specific make/model combinations)
+- Vertical card layout with flex-col and h-full for uniform grid heights
 
 ## External Dependencies
 
